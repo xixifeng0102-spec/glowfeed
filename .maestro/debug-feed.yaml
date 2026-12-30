@@ -1,0 +1,26 @@
+appId: host.exp.Exponent
+name: "Debug — Feed Top"
+
+---
+
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "GlowFeed"
+    timeout: 10000
+- tapOn: "GlowFeed"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "Feed"
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 8000
+- waitForAnimationToEnd
+# Wait for stories to load
+- extendedWaitUntil:
+    visible: "Community"
+    timeout: 5000
+# Take screenshot of top of feed
+- takeScreenshot: ".maestro/screenshots/debug_feed_top"

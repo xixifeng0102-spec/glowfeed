@@ -1,0 +1,133 @@
+appId: host.exp.Exponent
+name: "Blocked Keywords — Filter and Unfilter"
+tags:
+  - feed
+  - settings
+  - keywords
+
+---
+
+# ============================================================
+# Test: Adding a blocked keyword hides matching stories,
+#        and removing it brings them back.
+# Keyword: "history"  (matches "Good News in History, February 6"
+#           which is the 1st story, fully visible at the top)
+#
+# Note: React Native FlatList + Pressable aggregates child text
+# into a single accessibility element. Maestro's textRegex requires
+# matching the ENTIRE string, so we use .*keyword.* for substring.
+# ============================================================
+
+# 1. Launch Expo Go and open the GlowFeed project
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "GlowFeed"
+    timeout: 10000
+- tapOn: "GlowFeed"
+
+# 2. Wait for splash -> recap transition
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 15000
+- waitForAnimationToEnd
+
+# 3. Navigate from Recap to Feed
+- tapOn: "Feed"
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 8000
+
+# 4. Wait for feed to load, confirm "Good News in History" story is present
+- extendedWaitUntil:
+    visible:
+      text: ".*Good News in History.*"
+    timeout: 10000
+- assertVisible:
+    text: ".*Good News in History.*"
+- takeScreenshot: ".maestro/screenshots/01_feed_history_visible"
+
+# ============================================================
+# PART A — Block the keyword "history"
+# ============================================================
+
+# 5. Navigate to Settings
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Blocked Keywords"
+    timeout: 5000
+
+# 6. Type "history" into the keyword input and press Return to add it.
+#    Using pressKey: Enter triggers onSubmitEditing -> addKeyword(),
+#    which is more reliable than trying to tap the "Add" button
+#    (Maestro's tapOn "Add" may match the placeholder "Add keyword...").
+- tapOn: "Add keyword..."
+- inputText: "history"
+- pressKey: Enter
+
+# 8. Take a debug screenshot to verify the keyword was added to the list
+- takeScreenshot: ".maestro/screenshots/02_settings_after_add"
+
+# 9. Save preferences
+- tapOn: "Save Preferences"
+
+# 10. Dismiss the "Saved" alert
+- extendedWaitUntil:
+    visible: "OK"
+    timeout: 5000
+- tapOn: "OK"
+
+# 11. We navigate back to Feed automatically (router.back()).
+#     useFocusEffect reloads blocked keywords and auto-refreshes.
+#     The story containing "history" should be filtered out client-side.
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 8000
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    notVisible:
+      text: ".*Good News in History.*"
+    timeout: 10000
+- assertNotVisible:
+    text: ".*Good News in History.*"
+- takeScreenshot: ".maestro/screenshots/03_feed_history_hidden"
+
+# ============================================================
+# PART B — Remove the keyword and verify story returns
+# ============================================================
+
+# 12. Navigate back to Settings
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Blocked Keywords"
+    timeout: 5000
+
+# 13. Remove the "history" keyword.
+#     Keywords list is ["politics", "history"] — "history" has the 2nd Remove button.
+- assertVisible: "history"
+- tapOn:
+    text: "Remove"
+    index: 1
+- takeScreenshot: ".maestro/screenshots/05_settings_after_remove"
+
+# 14. Save preferences
+- tapOn: "Save Preferences"
+
+# 15. Dismiss the "Saved" alert
+- extendedWaitUntil:
+    visible: "OK"
+    timeout: 5000
+- tapOn: "OK"
+
+# 16. Back on Feed. "Good News in History" should be visible again.
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 8000
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      text: ".*Good News in History.*"
+    timeout: 10000
+- assertVisible:
+    text: ".*Good News in History.*"
+- takeScreenshot: ".maestro/screenshots/04_feed_history_returned"
